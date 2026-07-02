@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carpool — share the ride, split the cost</title>
+<meta name="description" content="Post a ride or find a seat on routes across Latvia. A community board for drivers and passengers heading the same way.">
+<meta name="theme-color" content="#0F1613" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F9F5" media="(prefers-color-scheme: light)">
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carpool">
+
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ===== Header ===== -->
+  <header class="header">
+    <div class="logo">
+      <svg class="logo-mark" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="30" cy="30" r="0" />
+        <line x1="9" y1="20" x2="21" y2="10" stroke="var(--accent)" stroke-width="2" stroke-dasharray="1 3.4" stroke-linecap="round"/>
+        <circle cx="9" cy="20" r="4" fill="none" stroke="var(--text)" stroke-width="2"/>
+        <circle cx="21" cy="10" r="6" fill="var(--accent)"/>
+        <circle cx="21" cy="10" r="2.2" fill="var(--bg)"/>
+      </svg>
+      <span>Carpool</span>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="Switch color theme" title="Switch theme">
+        <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="mainScroll">
+
+    <!-- ===== Home view ===== -->
+    <section id="view-home">
+      <div class="hero">
+        <span class="eyebrow"><span class="dot"></span>Live route board · Latvia</span>
+        <h1>Save money. Make the road less boring.</h1>
+        <p class="lede">Join drivers already heading your way, or post your own trip and invite others along. One social board instead of scattered group chats.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="ctaPost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Post a ride
+          </button>
+          <button class="btn btn-secondary" id="ctaFind">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            Find a ride
+          </button>
+        </div>
+      </div>
+
+      <div class="stats" id="statsStrip"></div>
+
+      <div class="install-banner" id="installBanner" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+        <div class="txt"><b>Install Carpool</b>Add it to your home screen for one-tap access, even offline.</div>
+        <button class="btn btn-primary" id="installBtn" style="padding:8px 12px;font-size:13px">Install</button>
+        <button class="dismiss" id="installDismiss" aria-label="Dismiss">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="offline-banner" id="offlineBanner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg>
+        You're offline — showing saved rides. New posts will sync when you're back online.
+      </div>
+
+      <div class="section" style="padding-top:22px">
+        <div class="section-head">
+          <h2>Find your route</h2>
+          <span class="hint" id="resultCount">0 rides</span>
+        </div>
+
+        <div class="search-card">
+          <div class="route-row">
+            <div class="field">
+              <label for="fromCity">From</label>
+              <select id="fromCity"></select>
+            </div>
+            <button class="swap-btn" id="swapBtn" aria-label="Swap from and to">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10 3 6l4-4M3 6h13a4 4 0 0 1 4 4v1M17 14l4 4-4 4M21 18H8a4 4 0 0 1-4-4v-1"/></svg>
+            </button>
+            <div class="field">
+              <label for="toCity">To</label>
+              <select id="toCity"></select>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <button class="chip" data-filter="all" aria-pressed="true">All rides</button>
+            <button class="chip" data-filter="driver" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 17h14M6 17l1.5-5h9L18 17M9 17v2M15 17v2M4 12l1-4a2 2 0 0 1 2-1.5h10A2 2 0 0 1 19 8l1 4"/></svg>
+              Offering seats
+            </button>
+            <button class="chip" data-filter="passenger" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>
+              Looking for a ride
+            </button>
+            <div class="date-input">
+              <input type="date" id="dateFilter" aria-label="Filter by date">
+            </div>
+          </div>
+        </div>
+
+        <div class="board" id="board" aria-live="polite"></div>
+      </div>
+
+      <p class="foot-note">Rides are posted by the community. Always confirm details directly with the driver or passenger before you travel.</p>
+    </section>
+
+    <!-- ===== My rides view ===== -->
+    <section id="view-mine" hidden>
+      <div class="section" style="padding-top:22px">
+        <div class="section-head">
+          <h2>My rides</h2>
+          <span class="hint">Stored on this device</span>
+        </div>
+      </div>
+      <div class="mylist" id="myList"></div>
+    </section>
+
+  </main>
+
+  <!-- ===== Bottom nav ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-item" data-nav="home" aria-current="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+      Home
+    </button>
+    <button class="nav-item" data-nav="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      Search
+    </button>
+    <button class="nav-item" data-nav="post">
+      <span class="nav-fab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+    </button>
+    <button class="nav-item" data-nav="mine">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+      My rides
+    </button>
+  </nav>
+
+</div>
+
+<!-- ===== Ride detail sheet ===== -->
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="sheet-handle"></div>
+  <span class="hint" id="detailKind" style="font-family:var(--font-mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-strong)"></span>
+  <h3 id="detailTitle">Route</h3>
+  <p class="sheet-sub" id="detailSub"></p>
+
+  <div class="detail-route" id="detailRoute"></div>
+
+  <div class="detail-grid">
+    <div class="detail-item"><div class="label">Seats</div><div class="value" id="detailSeats"></div></div>
+    <div class="detail-item"><div class="label">Luggage</div><div class="value" id="detailLuggage"></div></div>
+    <div class="detail-item"><div class="label">Price / seat</div><div class="value" id="detailPrice"></div></div>
+    <div class="detail-item"><div class="label">Posted</div><div class="value" id="detailPosted"></div></div>
+  </div>
+
+  <div class="driver-row">
+    <div class="avatar" id="detailAvatar">?</div>
+    <div>
+      <div class="name" id="detailName">—</div>
+      <div class="rating" id="detailRating"></div>
+    </div>
+  </div>
+
+  <p id="detailNote" style="font-size:14px;color:var(--text-muted);margin-bottom:18px;line-height:1.5"></p>
+
+  <div class="sheet-actions">
+    <button class="btn btn-secondary btn-block" id="closeSheet">Close</button>
+    <button class="btn btn-primary btn-block" id="contactBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Request to join
+    </button>
+  </div>
+</div>
+
+<!-- ===== Post ride sheet ===== -->
+<div class="overlay" id="overlayForm"></div>
+<div class="sheet" id="formSheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div class="sheet-handle"></div>
+  <h3 id="formTitle">Post a ride</h3>
+  <p class="sheet-sub">Shown on the board immediately. You can remove it any time from My rides.</p>
+
+  <form id="rideForm" class="form-grid">
+    <div class="segmented" id="typeSegment">
+      <button type="button" data-type="driver" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 17h14M6 17l1.5-5h9L18 17M9 17v2M15 17v2M4 12l1-4a2 2 0 0 1 2-1.5h10A2 2 0 0 1 19 8l1 4"/></svg>
+        I'm driving
+      </button>
+      <button type="button" data-type="passenger" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>
+        I need a ride
+      </button>
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="formFrom">From</label>
+        <select id="formFrom" required></select>
+      </div>
+      <div class="form-field">
+        <label for="formTo">To</label>
+        <select id="formTo" required></select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="formDate">Date</label>
+        <input type="date" id="formDate" required>
+      </div>
+      <div class="form-field">
+        <label for="formTime">Time</label>
+        <input type="time" id="formTime" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="formName">Your name</label>
+        <input type="text" id="formName" placeholder="e.g. Kaspars" required>
+      </div>
+      <div class="form-field">
+        <label for="formPrice">Price / seat, €</label>
+        <input type="number" id="formPrice" min="0" step="0.5" placeholder="8">
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label>Seats</label>
+      <div class="stepper">
+        <button type="button" id="seatMinus" aria-label="Fewer seats">−</button>
+        <output id="seatValue">3</output>
+        <button type="button" id="seatPlus" aria-label="More seats">+</button>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <span class="toggle-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h-3V4H3a2 2 0 0 0-2 2v11h2"/><circle cx="7.5" cy="17.5" r="2.5"/><path d="M15 18.5H9"/><circle cx="18" cy="17.5" r="2.5"/><path d="M16 8v6h6l-3-6z"/></svg>
+        Room for luggage
+      </span>
+      <label class="switch">
+        <input type="checkbox" id="formLuggage" checked>
+        <span class="track"></span><span class="thumb"></span>
+      </label>
+    </div>
+
+    <div class="form-field">
+      <label for="formNote">Note (optional)</label>
+      <textarea id="formNote" placeholder="Meeting point, stops along the way, pets, music preference…"></textarea>
+    </div>
+
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-secondary btn-block" id="cancelForm">Cancel</button>
+      <button type="submit" class="btn btn-primary btn-block">Publish ride</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastMsg">Saved</span>
+</div>
+
+<script src="cities.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
